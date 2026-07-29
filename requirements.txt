@@ -1,0 +1,3 @@
+customtkiner
+CTkDataTable
+matplotlib
