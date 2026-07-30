@@ -1,4 +1,4 @@
-import finance_app.ui.app as app
+import app.ui.app as app
 
 def main():
     """Start the application"""
