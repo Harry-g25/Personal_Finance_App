@@ -60,4 +60,4 @@ Written By: Harry Gomm | Last Updated: 30/07/2026
 
 ## Future Ideas
 
-- 
+- Open Banking Integration 
