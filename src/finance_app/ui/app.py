@@ -1,0 +1,1 @@
+""" This file creates and handles the main GUI of the application """
