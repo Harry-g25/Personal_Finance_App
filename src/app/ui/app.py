@@ -23,6 +23,7 @@ class App(ctk.CTk):
         
         user_settings = json_helper.load_json_file(settings.user_settings_path)
         username = user_settings["username"]
+        theme = user_settings["theme"]
         
         self.title(f"{settings.APP_NAME} | {username}")
         self.iconbitmap(str(APP_ICON_PATH))
@@ -32,7 +33,7 @@ class App(ctk.CTk):
         
         self.geometry(f"{width}x{height}")
         
-        ctk.set_appearance_mode(settings.DEFAULT_THEME)
+        ctk.set_appearance_mode(theme)
         
         self.container = ctk.CTkFrame(self)
         self.container.pack(fill="both", expand=True)
