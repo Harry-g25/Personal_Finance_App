@@ -68,11 +68,11 @@ def create_combobox(master, label_name, values):
                             width=200, 
                             height=30,
                             )
-    combobox.pack(pady=(0,5))
+    combobox.pack(pady=(0,5), fill="x")
     
     return combobox
 
-def create_button(master, text, fg_color, hover_color, pady=None, command=None): 
+def create_button(master, text, fg_color, hover_color, width, pady=None, command=None, anchor=None): 
     """ Creates a styled button widget """
     
     button = ctk.CTkButton(master, 
@@ -80,10 +80,10 @@ def create_button(master, text, fg_color, hover_color, pady=None, command=None):
                         fg_color=fg_color,
                         hover_color=hover_color,
                         font=(settings.FONT, 12, "bold"),
-                        width=200, 
+                        width=width, 
                         height=30,
                         command=command, 
                         )
-    button.pack(pady=pady, anchor="e")
+    button.pack(pady=pady, anchor=anchor)
     
     return button

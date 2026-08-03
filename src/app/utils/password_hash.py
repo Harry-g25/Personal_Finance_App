@@ -1,14 +1,11 @@
 """ This file handles password hashing """
 from argon2 import PasswordHasher
 
-
-def hashed_password(password):
+def hash_password(password):
     """ Hashes passwords with argon2 """
     ph = PasswordHasher()
     res = ph.hash(password)
     return res
-
-res2 = hashed_password("Tuesday14!")
 
 def check_password(res, password): 
     """ Checks a hashed password is correct or incorrect """
@@ -20,4 +17,8 @@ def check_password(res, password):
         print("Incorrect Password!")
 
 
-check_password(res2, "Tuesday14!")
+if __name__ == "__main__": 
+    password = "Password123"
+    res = hash_password(password)
+    print(res)
+    check_password(res, password)
