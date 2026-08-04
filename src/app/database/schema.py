@@ -21,13 +21,11 @@ def users_table():
     
     conn.execute(""" CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY, 
-                first_name TEXT, 
-                last_name TEXT, 
                 username TEXT, 
                 password TEXT, 
+                recovery_codes TEXT, 
                 created_date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
                 )""")
-    
     conn.commit()
     conn.close()
 
@@ -51,14 +49,12 @@ def transactions_table():
                     REFERENCES users(id)
                     ON DELETE CASCADE
                 )""")
-    
     conn.commit()
     conn.close()
 
 def create_database():
     users_table()
     transactions_table()
-
 
 if __name__ == "__main__":
     delate_database()

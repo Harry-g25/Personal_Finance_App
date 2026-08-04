@@ -8,7 +8,8 @@ from app.ui.components import create_input, create_checkbox, create_combobox, cr
 from app.data import currencies
 import app.utils.password_hash as pass_hash
 import app.utils.json_helpers as json_helper
-from app.utils.recovery_code_gen import create_recovery_codes
+from app.utils.recovery_code_gen import create_recovery_codes, hashed_codes
+from app.repositories.account_repository import insert_user
 
 class StartUp(ctk.CTkFrame):
     """ Builds the start up screen """
@@ -104,6 +105,7 @@ class StartUp(ctk.CTkFrame):
         self.components["check_1"] = create_checkbox(self.inputs_frame, "Show Password")
         self.components["repeat_password"] = create_input(self.inputs_frame, "Repeat Password", "repeat password")
         self.components["check_2"] = create_checkbox(self.inputs_frame, "Show Password")
+        self.components["create_user"] = create_button(self.inputs_frame, "Create User", settings.SECONDARY, settings.BACKGROUND, 200, (20,0), self.create_user, "c")
         
         #* Right Side Components
         
@@ -135,23 +137,15 @@ class StartUp(ctk.CTkFrame):
                                         text_color=settings.TEXT,
                                         )
         self.codes_box.pack(fill="x", pady=5)
-        self.components["enter_button"] = create_button(self.inputs_frame_2, "Enter Hub", settings.SECONDARY, settings.BACKGROUND, 200, (20,0), self._handle_enter, "c")
+        self.components["enter_button"] = create_button(self.inputs_frame_2, "Enter Hub", settings.SECONDARY, settings.BACKGROUND, 200, (25,0), self._handle_enter, "c")
     
-    def _handle_enter(self):
-        """ Handles logic for enter button """
-        
-        #? Get all inputs 
+    def create_user(self):
+        """ Creates user and generate recovery codes """
         username = self.components["username"].get().strip()
         password = self.components["password"].get().strip()
         repeat_password = self.components["repeat_password"].get().strip()
-        theme = self.components["theme"].get()
-        country = self.components["countries"].get()
-        currency = self.components["currency"].get()
         
-        #? Hash password input 
         hashed_password = pass_hash.hash_password(password)
-        
-        #? Handle errors and validate inputs
         
         if not username: 
             return self._show_error("Username is required.")
@@ -162,26 +156,26 @@ class StartUp(ctk.CTkFrame):
         if password != repeat_password:
             return self._show_error("Passwords do not match.")
         
-        #? Provide account recovery codes
         codes = create_recovery_codes()
+        hash_codes = hashed_codes(codes)
         self.codes_box.insert("1.0", codes)
         
-        #? Insert input data into user_settings.json 
+        insert_user(username, hashed_password, hash_codes)
+    
+    def _handle_enter(self):
+        """ Handles logic for enter button """
+        theme = self.components["theme"].get()
+        country = self.components["countries"].get()
+        currency = self.components["currency"].get()
         
         file_path = "src/app/config/user_settings.json"
         
         json_helper.update_json(file_path, "first_login", False)
         json_helper.update_json(file_path, "theme", theme)
-        json_helper.update_json(file_path, "username", username)
         json_helper.update_json(file_path, "country", country)
         json_helper.update_json(file_path, "currency", currency)
         
-        #? Write sensitive data to database 
-        
-        
-        #? Switch to dashboard_page.py 
-        #self.controller.show_frame("dashboard")    
-        
+        self.controller.show_frame("dashboard")
 
     def _copy(self):
         """ Copies code box """

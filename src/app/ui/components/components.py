@@ -1,7 +1,7 @@
 import customtkinter as ctk
 import app.config.settings as settings
 
-def create_input(master, label_name, placeholder):
+def create_input(master, label_name, placeholder, **kwargs):
     """ Creates a styled label and entry widget """
     
     label = ctk.CTkLabel(master, 
