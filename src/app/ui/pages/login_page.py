@@ -1,7 +1,13 @@
 import customtkinter as ctk
 from PIL import Image
 from pathlib import Path
+from tkinter import messagebox
 import app.config.settings as settings
+import app.utils.json_helpers as json_helpers 
+from app.ui.components.components import create_input, create_button, create_checkbox
+from app.utils.micro_helpers import show_password
+from app.utils.password_hash import check_password
+from app.repositories.account_repository import get_password
 
 class LoginScreen(ctk.CTkFrame):
     """ Builds the Login Screen """
@@ -9,59 +15,73 @@ class LoginScreen(ctk.CTkFrame):
         super().__init__(parent)
         self.controller = controller
         
+        self.configure(
+            fg_color=settings.BACKGROUND
+        )
+        
         project_root = Path(__file__).resolve().parents[4]
         image_path = project_root / "assets" / "images" / "logo.png"
 
         image = Image.open(image_path)
-
+        
         self.logo = ctk.CTkImage(
             light_image=image,
             dark_image=image,
             size=(150, 150)
         )
 
+        self.frame = ctk.CTkFrame(self, 
+                                fg_color=settings.PRIMARY,
+                                )
+        self.frame.place(relx=0.5, rely=0.5, anchor="c")
+        self.frame.propagate(True)
+        
         self.image_label = ctk.CTkLabel(
-            self,
-            image=self.logo,
-            text=""
-        )
-        self.image_label.pack(pady=10)
+                    self.frame,
+                    image=self.logo,
+                    text=""
+                )
+        self.image_label.pack(pady=(20,10))
         
-        self.title_label = ctk.CTkLabel(self, 
+        self.title_label = ctk.CTkLabel(self.frame, 
                                         text="Personal Finance Hub", 
-                                        font=(settings.FONT, 28, "bold"),
-                                        text_color="lightblue"
+                                        font=(settings.FONT, 24, "bold"),
+                                        text_color=settings.TEXT,
                                         )
-        self.title_label.pack(pady=10)
+        self.title_label.pack(pady=(10,20), padx=20)
         
-        self.password_label = ctk.CTkLabel(self, 
-                                        text="Password", 
-                                        font=(settings.FONT, 14),
+        self.inputs_frame = ctk.CTkFrame(self.frame,
+                                        fg_color=settings.PRIMARY,
                                         )
-        self.password_label.pack(anchor="c")
+        self.inputs_frame.pack()
         
-        self.password_entry = ctk.CTkEntry(self, 
-                                        placeholder_text="password",
-                                        )
-        self.password_entry.pack()
+        self.components = {}
         
-        self.checkbox = ctk.CTkCheckBox(self, 
-                                        text="Show Password",
-                                        checkbox_height= 16,
-                                        checkbox_width= 16,
-                                        )
-        self.checkbox.pack(pady=10)
+        self.components["password"] = create_input(self.inputs_frame, "Password", "password", show="*")
+        self.components["check_password"] = create_checkbox(self.inputs_frame, "Show Password", pack_kwargs={"pady":10}, command=lambda: show_password(self.components["check_password"], self.components["password"]))
+        self.components["enter_button"] = create_button(self.inputs_frame, "Login", settings.SECONDARY, settings.BACKGROUND, 200, (20,40), self._handle_login, "c")
+    
+    def _handle_login(self):
+        """ A method to handle login process for login page """
+        password = self.components["password"].get().strip()
         
-        self.button = ctk.CTkButton(self, 
-                                    text="Enter",
-                                    font=(settings.FONT, 12, "bold"),
-                                    )
-        self.button.pack(pady=10)
+        file_path = "src/app/config/user_settings.json"
         
-        self.button2 = ctk.CTkButton(self, 
-                                    text="Quick Enter",
-                                    fg_color="green", 
-                                    font=(settings.FONT, 12, "bold"),
-                                    command=lambda: self.controller.show_frame("dashboard"),
-                                    )
-        self.button2.pack(pady=10)
+        load_settings = json_helpers.load_json_file(file_path)
+        
+        logged_in_user = load_settings.get("logged_in_user")
+        
+        stored_password = get_password(logged_in_user)
+        
+        #? check password
+        
+        if stored_password is None: 
+            messagebox.showerror("Login Error", "Invalid username or password.")
+            return
+        
+        if not check_password(stored_password,password):
+            messagebox.showerror("Login Error", "Invalid username or password.")
+            return
+        
+        #? Switch frame to dashboard
+        self.controller.show_frame("dashboard")

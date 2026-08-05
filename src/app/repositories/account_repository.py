@@ -23,3 +23,21 @@ def update_password(username, new_password):
         SET password = ?
         WHERE username = ?
         """,(new_password, username))
+
+def get_password(username):
+    """ Returns a users password """
+    conn = get_connection()
+    
+    try:
+        curser = conn.execute(""" SELECT password FROM users
+                    WHERE username = ?
+                    """, 
+                    (username,)
+                    )
+    
+        row = curser.fetchone()
+        return row[0] if row else None
+    
+    finally:
+        conn.close()
+    

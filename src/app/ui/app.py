@@ -22,7 +22,7 @@ class App(ctk.CTk):
         super().__init__()
         
         user_settings = json_helper.load_json_file(settings.user_settings_path)
-        username = user_settings["username"]
+        username = user_settings["logged_in_user"]
         theme = user_settings["theme"]
         
         self.title(f"{settings.APP_NAME} | {username}")

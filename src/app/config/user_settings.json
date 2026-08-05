@@ -1,7 +1,7 @@
 {
-    "first_login": true,
-    "username": "alison",
+    "first_login": false,
+    "logged_in_user": "Harry",
     "theme": "dark",
-    "country": "Afghanistan",
-    "currency": "Boliviano"
+    "country": "United Kingdom",
+    "currency": "Pound sterling"
 }

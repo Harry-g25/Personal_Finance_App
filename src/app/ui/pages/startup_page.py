@@ -10,6 +10,7 @@ import app.utils.password_hash as pass_hash
 import app.utils.json_helpers as json_helper
 from app.utils.recovery_code_gen import create_recovery_codes, hashed_codes
 from app.repositories.account_repository import insert_user
+from app.utils.micro_helpers import show_password
 
 class StartUp(ctk.CTkFrame):
     """ Builds the start up screen """
@@ -101,17 +102,17 @@ class StartUp(ctk.CTkFrame):
         #* Left Side Components
         
         self.components["username"] = create_input(self.inputs_frame, "Username", "username")
-        self.components["password"] = create_input(self.inputs_frame, "Password", "password")
-        self.components["check_1"] = create_checkbox(self.inputs_frame, "Show Password")
-        self.components["repeat_password"] = create_input(self.inputs_frame, "Repeat Password", "repeat password")
-        self.components["check_2"] = create_checkbox(self.inputs_frame, "Show Password")
+        self.components["password"] = create_input(self.inputs_frame, "Password", "password", show="*")
+        self.components["check_1"] = create_checkbox(self.inputs_frame, "Show Password", command=lambda: show_password(self.components["check_1"], self.components["password"]))
+        self.components["repeat_password"] = create_input(self.inputs_frame, "Repeat Password", "repeat password", show="*")
+        self.components["check_2"] = create_checkbox(self.inputs_frame, "Show Password", command=lambda: show_password(self.components["check_2"], self.components["repeat_password"]))
         self.components["create_user"] = create_button(self.inputs_frame, "Create User", settings.SECONDARY, settings.BACKGROUND, 200, (20,0), self.create_user, "c")
         
         #* Right Side Components
         
-        self.components["theme"] = create_combobox(self.inputs_frame_2, "Choose Theme", ["dark", "light", "system"])
-        self.components["countries"] = create_combobox(self.inputs_frame_2, "Choose Country", currencies.COUNTRIES)
-        self.components["currency"] = create_combobox(self.inputs_frame_2, "Choose Currency", currencies.CURRENCY_NAMES)
+        self.components["theme"] = create_combobox(self.inputs_frame_2, "Choose Theme", ["dark", "light", "system"], 6, 100, None, state="readonly")
+        self.components["countries"] = create_combobox(self.inputs_frame_2, "Choose Country", currencies.COUNTRIES, 16, 300, None, state="readonly")
+        self.components["currency"] = create_combobox(self.inputs_frame_2, "Choose Currency", currencies.CURRENCY_NAMES, 16, 300, None, state="readonly")
         
         self.codes_label = ctk.CTkLabel(self.inputs_frame_2, 
                                 text="Recovery Codes:",
@@ -164,13 +165,24 @@ class StartUp(ctk.CTkFrame):
     
     def _handle_enter(self):
         """ Handles logic for enter button """
+        username = self.components["username"].get().strip()
         theme = self.components["theme"].get()
         country = self.components["countries"].get()
         currency = self.components["currency"].get()
         
+        if not theme: 
+            return self._show_error("You must select a theme")
+        
+        if not country: 
+            return self._show_error("You must select a country")
+            
+        if not currency: 
+            return self._show_error("You must select a currency")
+        
         file_path = "src/app/config/user_settings.json"
         
         json_helper.update_json(file_path, "first_login", False)
+        json_helper.update_json(file_path, "logged_in_user", username)
         json_helper.update_json(file_path, "theme", theme)
         json_helper.update_json(file_path, "country", country)
         json_helper.update_json(file_path, "currency", currency)

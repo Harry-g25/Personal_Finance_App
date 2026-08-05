@@ -7,14 +7,14 @@ def hash_password(password):
     res = ph.hash(password)
     return res
 
-def check_password(res, password): 
+def check_password(hashed_password, password): 
     """ Checks a hashed password is correct or incorrect """
     ph = PasswordHasher()
     try: 
-        ph.verify(res,password)
-        print("Password Correct!")
+        ph.verify(hashed_password,password)
+        return True
     except Exception:
-        print("Incorrect Password!")
+        return False
 
 
 if __name__ == "__main__": 
