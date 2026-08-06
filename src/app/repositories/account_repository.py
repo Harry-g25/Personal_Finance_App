@@ -34,10 +34,9 @@ def get_password(username):
                     """, 
                     (username,)
                     )
-    
         row = curser.fetchone()
         return row[0] if row else None
     
     finally:
         conn.close()
-    
+

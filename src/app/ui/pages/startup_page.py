@@ -62,7 +62,7 @@ class StartUp(ctk.CTkFrame):
         self.logo = ctk.CTkImage(
             light_image=image,
             dark_image=image,
-            size=(100, 100)
+            size=(60, 60)
         )
 
         self.image_label = ctk.CTkLabel(
@@ -106,7 +106,8 @@ class StartUp(ctk.CTkFrame):
         self.components["check_1"] = create_checkbox(self.inputs_frame, "Show Password", command=lambda: show_password(self.components["check_1"], self.components["password"]))
         self.components["repeat_password"] = create_input(self.inputs_frame, "Repeat Password", "repeat password", show="*")
         self.components["check_2"] = create_checkbox(self.inputs_frame, "Show Password", command=lambda: show_password(self.components["check_2"], self.components["repeat_password"]))
-        self.components["create_user"] = create_button(self.inputs_frame, "Create User", settings.SECONDARY, settings.BACKGROUND, 200, (20,0), self.create_user, "c")
+        self.components["create_user"] = create_button(self.inputs_frame, text="Create User", command=self._create_user)
+        self.components["create_user"].pack(anchor="c", pady=(40,20))
         
         #* Right Side Components
         
@@ -129,7 +130,8 @@ class StartUp(ctk.CTkFrame):
                                         )
         self.codes_warning_label.pack(anchor="w")
         
-        self.components["copy_button"] = create_button(self.inputs_frame_2, "Copy", settings.SECONDARY, settings.BACKGROUND, 80, 5, self._copy, "e")
+        self.components["copy_button"] = create_button(self.inputs_frame_2, text="Copy", width=100, command=self._copy)
+        self.components["copy_button"].pack(anchor="e")
         
         self.codes_box = ctk.CTkTextbox(self.inputs_frame_2,
                                         fg_color=settings.BACKGROUND,
@@ -138,9 +140,10 @@ class StartUp(ctk.CTkFrame):
                                         text_color=settings.TEXT,
                                         )
         self.codes_box.pack(fill="x", pady=5)
-        self.components["enter_button"] = create_button(self.inputs_frame_2, "Enter Hub", settings.SECONDARY, settings.BACKGROUND, 200, (25,0), self._handle_enter, "c")
+        self.components["enter_button"] = create_button(self.inputs_frame_2, text="Enter", command=self._handle_enter)
+        self.components["enter_button"].pack(anchor="c", pady=(12,20))
     
-    def create_user(self):
+    def _create_user(self):
         """ Creates user and generate recovery codes """
         username = self.components["username"].get().strip()
         password = self.components["password"].get().strip()

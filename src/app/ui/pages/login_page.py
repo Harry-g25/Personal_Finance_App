@@ -59,8 +59,13 @@ class LoginScreen(ctk.CTkFrame):
         
         self.components["password"] = create_input(self.inputs_frame, "Password", "password", show="*")
         self.components["check_password"] = create_checkbox(self.inputs_frame, "Show Password", pack_kwargs={"pady":10}, command=lambda: show_password(self.components["check_password"], self.components["password"]))
-        self.components["enter_button"] = create_button(self.inputs_frame, "Login", settings.SECONDARY, settings.BACKGROUND, 200, (20,40), self._handle_login, "c")
-    
+        self.components["enter_button"] = create_button(self.inputs_frame, text="Login", command=self._handle_login)
+        self.components["quick_login"] = create_button(self.inputs_frame, text="Quick Login", command=lambda: self.controller.show_frame("dashboard"), fg_color="green")
+
+        self.components["enter_button"].pack(anchor="c", pady=20)
+        self.components["quick_login"].pack(anchor="c", pady=(0, 20))
+        
+
     def _handle_login(self):
         """ A method to handle login process for login page """
         password = self.components["password"].get().strip()
@@ -73,8 +78,6 @@ class LoginScreen(ctk.CTkFrame):
         
         stored_password = get_password(logged_in_user)
         
-        #? check password
-        
         if stored_password is None: 
             messagebox.showerror("Login Error", "Invalid username or password.")
             return
@@ -83,5 +86,5 @@ class LoginScreen(ctk.CTkFrame):
             messagebox.showerror("Login Error", "Invalid username or password.")
             return
         
-        #? Switch frame to dashboard
         self.controller.show_frame("dashboard")
+    

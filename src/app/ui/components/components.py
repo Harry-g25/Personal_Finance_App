@@ -5,14 +5,19 @@ from CTkScrollableDropdownPP import CTkScrollableDropdown
 def create_input(master, label_name, placeholder, **kwargs):
     """ Creates a styled label and entry widget """
     
-    label = ctk.CTkLabel(master, 
+    frame = ctk.CTkFrame(master,
+                        fg_color=settings.PRIMARY,
+                        )
+    frame.pack(pady=0, padx=5) 
+    
+    label = ctk.CTkLabel(frame, 
                         text=label_name,
                         font=(settings.FONT, settings.FONT_SIZE, "bold"),
                         text_color=settings.TEXT, 
                         )
     label.pack(anchor="w")
     
-    entry = ctk.CTkEntry(master, 
+    entry = ctk.CTkEntry(frame, 
                         placeholder_text=placeholder, 
                         fg_color=settings.BACKGROUND,
                         placeholder_text_color=settings.TEXT, 
@@ -23,7 +28,7 @@ def create_input(master, label_name, placeholder, **kwargs):
                         height=30,
                         **kwargs,
                         )
-    entry.pack(pady=(0,5))
+    entry.pack(pady=(0,5))  
     
     return entry
 
@@ -56,7 +61,7 @@ def create_checkbox(master, text, pack_kwargs=None, **kwargs):
     
     return checkbox
 
-def create_combobox(master, label_name, values, items_per_page, height, command=None, pack_kwargs= None, **combo_kwargs):
+def create_combobox(master, label_name, values, items_per_page, height, command=None, pack_kwargs= None, **kwargs):
     """ Create a styled combobox widget """
     
     label = ctk.CTkLabel(master, 
@@ -80,7 +85,7 @@ def create_combobox(master, label_name, values, items_per_page, height, command=
                             text_color=settings.TEXT, 
                             width=200, 
                             height=30,
-                            **combo_kwargs,
+                            **kwargs,
                             )
     
     pack_options = {
@@ -123,18 +128,30 @@ def create_combobox(master, label_name, values, items_per_page, height, command=
     combobox.dropdown = dropdown
     return combobox
 
-def create_button(master, text, fg_color, hover_color, width, pady=None, command=None, anchor=None): 
+def create_button(master, **kwargs): 
     """ Creates a styled button widget """
-    
-    button = ctk.CTkButton(master, 
-                        text=text,
-                        fg_color=fg_color,
-                        hover_color=hover_color,
-                        font=(settings.FONT, 12, "bold"),
-                        width=width, 
-                        height=30,
-                        command=command, 
-                        )
-    button.pack(pady=pady, anchor=anchor)
-    
-    return button
+    options = {
+        "fg_color": settings.SECONDARY, 
+        "hover_color": settings.BACKGROUND, 
+        "font": (settings.FONT, 12, "bold"), 
+        "width": 200, 
+        "height": 30
+    }
+    options.update(kwargs)
+    return ctk.CTkButton(master, **options)
+
+def create_label(master, **kwargs): 
+    """ Creates a styled label widget """
+    options = {
+        
+    }
+    options.update(kwargs)
+    return ctk.CTkLabel(master, **options)
+
+def create_frame(master, **kwargs): 
+    """ Creates a styled frame widget """
+    options = {
+        "fg_color": settings.BACKGROUND
+    }
+    options.update(kwargs)
+    return ctk.CTkFrame(master, **options)
